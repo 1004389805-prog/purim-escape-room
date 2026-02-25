@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏰 המבוך של שושן הבירה</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#c9a84c;--purple:#4a1a6e;--dark:#130826;--light:#f5e6c8;--red:#c0392b;--green:#27ae60;--fs:1rem}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--dark);color:var(--light);min-height:100vh;direction:rtl;font-size:var(--fs)}
+.screen{display:none}.screen.active{display:flex;flex-direction:column;min-height:100vh}
+#intro-screen{justify-content:center;align-items:center;text-align:center;padding:2rem;background:radial-gradient(ellipse at center,#2d1060 0%,var(--dark) 70%)}
+.castle{font-size:5rem;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.intro-title{font-size:2.4rem;color:var(--gold);text-shadow:0 0 24px rgba(201,168,76,.5);margin:.8rem 0}
+.intro-story{max-width:600px;line-height:1.9;color:#ddd;margin:.8rem auto;font-size:1.05rem}
+.intro-story strong{color:var(--gold)}
+.btn{padding:.75rem 1.8rem;border:none;border-radius:8px;font-size:var(--fs);cursor:pointer;font-family:inherit;transition:all .18s;direction:rtl;font-weight:600}
+.btn-gold{background:var(--gold);color:var(--dark)}.btn-gold:hover{background:#ddb95e;transform:scale(1.04)}
+.btn-purple{background:var(--purple);color:var(--light);border:1px solid var(--gold)}.btn-purple:hover{background:#5d2089}
+.btn-sm{padding:.45rem .9rem;font-size:.88rem}
+.btn-row{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem}
+a.ext-link{background:#1a4a8a;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;padding:.45rem .9rem;border-radius:6px;font-size:.9rem;margin:.25rem;transition:background .15s}
+a.ext-link:hover{background:#2a5eb8}
+
+/* ── MUSIC UI ── */
+.music-ui{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-top:.9rem;background:rgba(0,0,0,.35);border:1px solid var(--gold);border-radius:10px;padding:.6rem 1rem;justify-content:center}
+.music-ui select{background:#1e0d3a;color:var(--light);border:1px solid var(--gold);border-radius:6px;padding:.35rem .6rem;font-size:.88rem;font-family:inherit;direction:rtl}
+.music-ui input[type=range]{width:90px;accent-color:var(--gold)}
+.music-ui label{font-size:.82rem;color:var(--gold)}
+#music-err{color:var(--red);font-size:.82rem;display:none;width:100%;text-align:center}
+.music-ui-inline{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+
+/* ── GAME HEADER ── */
+#game-screen{background:var(--dark)}
+.g-header{background:rgba(0,0,0,.55);padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--gold);flex-wrap:wrap;gap:.5rem;position:sticky;top:0;z-index:10}
+.timer{font-size:1.55rem;font-weight:bold;color:var(--gold);font-variant-numeric:tabular-nums;min-width:5.5rem}
+.timer.warn{color:var(--red);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+.prog-wrap{display:flex;flex-direction:column;gap:.3rem}
+.prog-text{font-size:.85rem;color:var(--gold)}
+.prog-bar{background:#333;border-radius:20px;height:10px;width:180px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--gold));border-radius:20px;transition:width .5s}
+.g-body{display:flex;gap:1rem;padding:1rem;flex:1;flex-wrap:wrap;align-items:flex-start}
+.station-area{flex:1;min-width:280px}
+.journal{width:200px;background:rgba(0,0,0,.45);border:1px solid var(--gold);border-radius:10px;padding:1rem;height:fit-content;position:sticky;top:80px}
+.journal h3{color:var(--gold);margin-bottom:.6rem;font-size:1rem}
+.code-item{background:var(--purple);border-radius:5px;padding:.3rem .6rem;margin:.3rem 0;font-size:.9rem;border:1px solid var(--gold)}
+.s-card{background:linear-gradient(135deg,#1a0836,#2a0f52);border:2px solid var(--gold);border-radius:12px;padding:1.4rem;max-width:710px}
+.s-title{font-size:1.55rem;color:var(--gold);margin-bottom:1rem}
+.s-body{line-height:1.85;color:#eee}.s-body p{margin:.6rem 0}.s-body strong{color:var(--gold)}
+.verse-box{background:rgba(201,168,76,.09);border:1px solid var(--gold);border-radius:7px;padding:.8rem 1rem;font-style:italic;line-height:2.1;margin:.6rem 0}
+.hint-box{background:rgba(0,0,0,.4);border:1px solid #777;border-radius:8px;padding:.9rem;margin:.6rem 0}
+.desc-box{background:rgba(201,168,76,.07);border:1px solid #888;border-radius:8px;padding:.85rem 1rem;margin:.6rem 0;line-height:1.85;font-size:.97rem}
+.ans-area{margin-top:1.4rem}
+.ans-area label{display:block;margin-bottom:.45rem;color:var(--gold);font-size:.95rem}
+.ans-input{background:rgba(255,255,255,.1);border:2px solid var(--gold);border-radius:7px;padding:.6rem 1rem;color:#fff;font-size:1.05rem;direction:rtl;font-family:inherit;width:100%;max-width:320px}
+.ans-input:focus{outline:none;border-color:#e0bc5e;background:rgba(255,255,255,.16)}
+.ans-input.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{margin-top:.5rem;font-weight:bold;min-height:1.4rem;font-size:.97rem}
+.feedback.ok{color:var(--green)}.feedback.bad{color:var(--red)}
+.links-area{display:flex;flex-wrap:wrap;gap:.2rem;margin-top:.9rem}
+.fallback-area{display:none;margin-top:.4rem}.fallback-area.open{display:block}
+.fallback-box{background:rgba(255,200,80,.08);border:1px solid var(--gold);border-radius:7px;padding:.9rem;color:#ffe;font-size:.92rem;line-height:1.8}
+.garm-item{background:rgba(74,26,110,.55);border:2px solid #777;border-radius:8px;padding:.7rem 1rem;margin:.35rem 0;cursor:pointer;transition:all .18s;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.garm-item:hover{border-color:var(--gold)}.garm-item.sel{border-color:var(--green);background:rgba(39,174,96,.18)}
+.gnum{width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--dark);font-weight:bold;display:none;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.city-btn{background:rgba(74,26,110,.55);border:2px solid #777;border-radius:8px;padding:.6rem 1.1rem;margin:.3rem;cursor:pointer;color:var(--light);font-size:.97rem;font-family:inherit;transition:all .18s}
+.city-btn.sel{border-color:var(--gold);background:rgba(201,168,76,.18)}.city-btn:hover{border-color:#aaa}
+.nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:1.4rem;padding-top:1rem;border-top:1px solid #444}
+.nav-btns button:disabled{opacity:.35;cursor:not-allowed}
+.solved-badge{display:inline-block;background:var(--green);color:#fff;border-radius:10px;padding:1px 7px;font-size:.75rem;margin-right:.4rem;vertical-align:middle}
+#win-screen{justify-content:center;align-items:center;text-align:center;padding:2rem;background:radial-gradient(ellipse at center,#0c3818 0%,var(--dark) 70%)}
+.win-title{font-size:2.8rem;color:var(--gold);margin:1rem 0}.win-stars{font-size:2.8rem;margin:.6rem 0}
+#lose-screen{justify-content:center;align-items:center;text-align:center;padding:2rem;background:radial-gradient(ellipse at center,#3d0c0c 0%,var(--dark) 70%)}
+.lose-title{font-size:2.4rem;color:var(--red);margin:1rem 0}
+body.cls .btn{font-size:1.3rem;padding:1rem 2.5rem}
+body.cls .s-title{font-size:2rem}
+body.cls .timer{font-size:2rem}
+body.cls .ans-input{font-size:1.3rem}
+body.cls .s-body{font-size:1.15rem}
+body.cls .ext-link{font-size:1.05rem;padding:.6rem 1.1rem}
+body.cls .code-item{font-size:1rem}
+@media(max-width:600px){
+  .intro-title{font-size:1.7rem}
+  .g-body{flex-direction:column}
+  .journal{width:100%;position:static}
+  .prog-bar{width:130px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ AUDIO ══════════ -->
+<audio id="bgm" loop></audio>
+
+<!-- ══════════ INTRO ══════════ -->
+<div id="intro-screen" class="screen active">
+  <div class="castle">🏰</div>
+  <h1 class="intro-title">המבוך של שושן הבירה</h1>
+  <div class="intro-story">
+    <p>שנת 357 לפנה"ס. אתם כלואים בארמון אחשורוש בשושן הבירה.</p>
+    <p>המן הרשע תכנן מזימה נוראה, אך הגיעה השעה לפעול!</p>
+    <p>פתרו <strong>6 תחנות</strong> ובִרְחוּ מהארמון לפני שהזמן יגמר.</p>
+    <p>⏱️ יש לכם <strong>25 דקות</strong>. האם תצליחו לחשוף את הנס?</p>
+  </div>
+  <div class="music-ui" style="max-width:480px">
+    <div class="music-ui-inline">
+      <button class="btn btn-purple btn-sm music-btn" onclick="toggleMusic()">🎵 מוזיקה</button>
+      <select id="song-sel" onchange="changeSong()">
+        <option value="purim1.mp3">שיר 1</option>
+        <option value="purim2.mp3">שיר 2</option>
+      </select>
+      <label>🔊 <input type="range" id="vol-sl" min="0" max="100" value="40" oninput="changeVol()"></label>
+    </div>
+    <div id="music-err">קובץ מוזיקה חסר. ודאו שיש purim1.mp3 / purim2.mp3 בתיקייה</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-gold" onclick="startGame()">🚪 התחל משחק</button>
+    <button class="btn btn-purple" id="cls-btn" onclick="toggleCls()">🎥 הקרנה בכיתה</button>
+    <button class="btn btn-purple" onclick="goFS()">📺 מסך מלא</button>
+  </div>
+  <p id="cls-status" style="margin-top:.9rem;color:var(--gold);display:none">✅ מצב הקרנה פעיל</p>
+</div>
+
+<!-- ══════════ GAME ══════════ -->
+<div id="game-screen" class="screen">
+  <div class="g-header">
+    <div style="display:flex;align-items:center;gap:.9rem">
+      <div class="timer" id="tmr">25:00</div>
+      <div class="prog-wrap">
+        <div class="prog-text" id="prog-txt">תחנה 1 מתוך 6</div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-purple btn-sm music-btn" onclick="toggleMusic()">🎵 מוזיקה</button>
+      <select id="song-sel-g" onchange="changeSongG()" style="background:#1e0d3a;color:var(--light);border:1px solid var(--gold);border-radius:6px;padding:.3rem .5rem;font-size:.82rem;font-family:inherit">
+        <option value="purim1.mp3">שיר 1</option>
+        <option value="purim2.mp3">שיר 2</option>
+      </select>
+      <button class="btn btn-purple btn-sm" onclick="toggleCls()">🎥 הקרנה</button>
+      <button class="btn btn-purple btn-sm" onclick="goFS()">📺 מסך מלא</button>
+    </div>
+  </div>
+  <div class="g-body">
+    <div class="station-area" id="st-area"></div>
+    <div class="journal">
+      <h3>📜 יומן קודים</h3>
+      <div id="journal-list"><p style="color:#777;font-size:.85rem">קודים שנאספו יופיעו כאן</p></div>
+      <hr style="border-color:#444;margin:.6rem 0">
+      <p style="font-size:.8rem;color:#aaa">תחנות שהושלמו:</p>
+      <div id="solved-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ WIN ══════════ -->
+<div id="win-screen" class="screen">
+  <div style="font-size:3rem">🎉🎊🥳</div>
+  <h1 class="win-title">ברחתם מהארמון!</h1>
+  <div class="win-stars" id="win-stars">⭐⭐⭐</div>
+  <p id="win-time" style="font-size:1.25rem;color:#adf;margin:.7rem 0"></p>
+  <p style="max-width:500px;margin:.9rem auto;color:#ddd;line-height:1.8">עשיתם זאת! הנס הנסתר של פורים התגלה –<br>הטוב ניצח את הרע, ושושן הבירה חגגה! 🎭</p>
+  <div class="btn-row"><button class="btn btn-gold" onclick="resetGame()">🔄 משחק חדש</button></div>
+</div>
+
+<!-- ══════════ LOSE ══════════ -->
+<div id="lose-screen" class="screen">
+  <div style="font-size:3rem">⏰</div>
+  <h1 class="lose-title">הזמן נגמר!</h1>
+  <p style="color:#ddd;max-width:400px;margin:.9rem auto;line-height:1.8">המן הספיק להגיש את הגזרה... אך אל דאגה – בפורים תמיד יש נס נוסף!</p>
+  <p id="lose-prog" style="color:#aaa;margin:.9rem 0"></p>
+  <button class="btn btn-gold" onclick="resetGame()">🔄 נסו שוב</button>
+</div>
+
+<script>
+// ══ AUDIO ══
+const bgm=document.getElementById('bgm');
+bgm.volume=0.4;
+let musicOn=false;
+bgm.src='purim1.mp3';
+
+bgm.onerror=()=>{
+  document.getElementById('music-err').style.display='block';
+  musicOn=false;
+  document.querySelectorAll('.music-btn').forEach(b=>b.textContent='🎵 מוזיקה');
+};
+bgm.oncanplay=()=>document.getElementById('music-err').style.display='none';
+
+function toggleMusic(){
+  if(!musicOn){
+    bgm.play().then(()=>{
+      musicOn=true;
+      document.querySelectorAll('.music-btn').forEach(b=>b.textContent='🔇 עצור מוזיקה');
+    }).catch(()=>{
+      document.getElementById('music-err').style.display='block';
+    });
+  }else{
+    bgm.pause();musicOn=false;
+    document.querySelectorAll('.music-btn').forEach(b=>b.textContent='🎵 מוזיקה');
+  }
+}
+function changeSong(){
+  const v=document.getElementById('song-sel').value;
+  bgm.src=v;
+  document.getElementById('song-sel-g').value=v;
+  if(musicOn)bgm.play().catch(()=>{});
+}
+function changeSongG(){
+  const v=document.getElementById('song-sel-g').value;
+  bgm.src=v;
+  document.getElementById('song-sel').value=v;
+  if(musicOn)bgm.play().catch(()=>{});
+}
+function changeVol(){bgm.volume=document.getElementById('vol-sl').value/100}
+
+// ══ STATE ══
+let timerInt=null,timeLeft=25*60,curSt=0,codes=[],clsMode=false,startTs=0;
+let solved=[false,false,false,false,false,false];
+let garmOrder=[],selCities=new Set();
+const correctGarm=[1,0,3,2];
+
+// ══ UTILS ══
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function fmt(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function normHe(s){return s.trim().replace(/[\s.'"`״׳]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ')}
+function toggleCls(){clsMode=!clsMode;document.body.classList.toggle('cls',clsMode);const s=$('cls-status');if(s)s.style.display=clsMode?'block':'none'}
+function goFS(){const el=document.documentElement;try{(!document.fullscreenElement?(el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen).call(el):(document.exitFullscreen||document.webkitExitFullscreen).call(document))}catch(e){alert('מסך מלא לא זמין. נסו F11.')}}
+
+function addCode(lbl,val){if(!codes.find(c=>c.lbl===lbl))codes.push({lbl,val});renderJournal()}
+function renderJournal(){
+  $('journal-list').innerHTML=codes.length?codes.map(c=>`<div class="code-item">🔑 ${c.lbl}: <strong>${c.val}</strong></div>`).join(''):'<p style="color:#777;font-size:.85rem">קודים שנאספו יופיעו כאן</p>';
+  $('solved-list').innerHTML=solved.map((v,i)=>v?`<span class="solved-badge">✓${i+1}</span>`:'').join('');
+}
+function updateProg(){
+  const pct=(solved.filter(Boolean).length/6)*100;
+  $('prog-fill').style.width=pct+'%';
+  $('prog-txt').textContent=`תחנה ${curSt+1} מתוך 6 ${solved[curSt]?'✓':''}`;
+}
+function toggleFB(id){$(id).classList.toggle('open')}
+
+// ══ HINTS HELPER ══
+function fbHTML(id,h1,h2,kw){
+  return`<button class="btn btn-purple btn-sm" style="margin-top:.6rem" onclick="toggleFB('${id}')">❌ אין לי גישה ללינק / רמזים</button>
+<div class="fallback-area" id="${id}">
+  <div class="fallback-box">
+    <p><strong>💡 רמז 1:</strong> ${h1}</p>
+    <p style="margin-top:.35rem"><strong>💡 רמז 2:</strong> ${h2}</p>
+    <p style="margin-top:.35rem"><strong>🔍 מילות חיפוש:</strong> ${kw}</p>
+  </div>
+</div>`;
+}
+
+// ══ NAV ══
+function navBtns(){
+  return`<div class="nav-btns">
+    <button class="btn btn-purple btn-sm" onclick="navTo(${curSt-1})" ${curSt===0?'disabled':''}>⬅️ תחנה קודמת</button>
+    <button class="btn btn-purple btn-sm" onclick="navTo(${curSt+1})" ${curSt===5?'disabled':''}>תחנה הבאה ➡️</button>
+  </div>`;
+}
+function navTo(idx){if(idx<0||idx>5)return;curSt=idx;updateProg();renderSt()}
+
+// ══ EXT LINKS ══
+function extLinks(arr){return arr.map(a=>`<a href="${a.u}" target="_blank" rel="noopener noreferrer" class="ext-link">${a.t}</a>`).join('')}
+
+// ══ ANSWER BLOCK ══
+function ansBlock(inpId,fbId,lbl,stF){
+  return`<div class="ans-area">
+  <label for="${inpId}">${lbl}</label>
+  <input type="text" id="${inpId}" class="ans-input" placeholder="הכניסו תשובה..." onkeydown="if(event.key==='Enter')${stF}">
+  <div style="margin-top:.65rem"><button class="btn btn-gold" onclick="${stF}">✅ בדוק תשובה</button></div>
+  <div class="feedback" id="${fbId}"></div>
+</div>`;
+}
+
+// ══ CHECK ANSWER ══
+function checkAns(inpId,fbId,correct,codeLabel){
+  const stIdx=curSt;
+  const v=normHe($(inpId).value),c=normHe(correct);
+  const fb=$(fbId);
+  if(v===c){
+    fb.textContent='✅ נכון! הקוד התקבל!';fb.className='feedback ok';
+    solved[stIdx]=true;addCode(codeLabel,correct);renderJournal();updateProg();
+    setTimeout(()=>{if(curSt===stIdx&&stIdx<5){curSt=stIdx+1;updateProg();renderSt()}},1300);
+  }else{
+    fb.textContent='❌ לא נכון, נסו שוב!';fb.className='feedback bad';
+    const inp=$(inpId);inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),450);
+  }
+}
+
+// ══ GAME FLOW ══
+function startGame(){
+  curSt=0;codes=[];garmOrder=[];selCities=new Set();
+  solved=[false,false,false,false,false,false];
+  timeLeft=25*60;startTs=Date.now();
+  show('game-screen');renderJournal();updateProg();renderSt();
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    const td=$('tmr');td.textContent=fmt(timeLeft);
+    timeLeft<=300?td.classList.add('warn'):td.classList.remove('warn');
+    if(timeLeft<=0){clearInterval(timerInt);gameLose()}
+  },1000);
+}
+function resetGame(){
+  clearInterval(timerInt);
+  if(musicOn){bgm.pause();musicOn=false;document.querySelectorAll('.music-btn').forEach(b=>b.textContent='🎵 מוזיקה')}
+  show('intro-screen');
+}
+function gameWin(){
+  clearInterval(timerInt);
+  const e=Math.floor((Date.now()-startTs)/1000),m=Math.floor(e/60),s=e%60;
+  $('win-stars').textContent=e<12*60?'⭐⭐⭐':e<20*60?'⭐⭐':'⭐';
+  $('win-time').textContent=`זמן סיום: ${m}:${String(s).padStart(2,'0')} דקות`;
+  show('win-screen');
+}
+function gameLose(){
+  $('lose-prog').textContent=`הושלמו ${solved.filter(Boolean).length} מתוך 6 תחנות`;
+  show('lose-screen');
+}
+function renderSt(){[s1,s2,s3,s4,s5,s6][curSt]()}
+
+// ════════════════════
+// STATION 1
+// ════════════════════
+function s1(){
+  $('st-area').innerHTML=`<div class="s-card">
+<h2 class="s-title">🔑 תחנה 1: ארבעת הממי"ם ${solved[0]?'<span class="solved-badge">✓ נפתרה</span>':''}</h2>
+<div class="s-body">
+  <p>נמצאתם בספריית הארמון. על השולחן ספר פתוח – <strong>"הלכות פורים"</strong>.</p>
+  <div class="hint-box">
+    <p>🎭 <strong>מ</strong>שתה &nbsp;|&nbsp; <strong>מ</strong>גילה &nbsp;|&nbsp; <strong>מ</strong>שלוח מנות &nbsp;|&nbsp; <strong>מ</strong>תנות לאביונים</p>
+  </div>
+  <p>📌 <strong>שאלה א׳:</strong> כמה מנות מינימום שולחים במשלוח מנות לאדם אחד?</p>
+  <p>📌 <strong>שאלה ב׳:</strong> לכמה אנשים עניים מינימום נותנים מתנות לאביונים?</p>
+  <p>🔑 <strong>הקוד:</strong> [תשובה א׳] [0] [תשובה ב׳] [0] – ארבע ספרות ברצף</p>
+  <div class="links-area">
+    ${extLinks([
+      {t:'📖 מצוות פורים – ויקיפדיה',u:'https://he.wikipedia.org/wiki/%D7%A4%D7%95%D7%A8%D7%99%D7%9D#%D7%9E%D7%A6%D7%95%D7%95%D7%AA_%D7%A4%D7%95%D7%A8%D7%99%D7%9D'},
+      {t:'📖 משלוח מנות – ויקיפדיה',u:'https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%9C%D7%95%D7%97_%D7%9E%D7%A0%D7%95%D7%AA'}
+    ])}
+  </div>
+  ${fbHTML('fb1',
+    'היכנסו לערך "מצוות פורים" בויקיפדיה ומצאו את הסעיף העוסק בנתינה לאחרים.',
+    'שימו לב: שתי שאלות, כל אחת עם מספר מינימום. שני המספרים בנויים לפי אותו עיקרון הלכתי.',
+    'משלוח מנות הלכה, מתנות לאביונים כמה'
+  )}
+</div>
+${ansBlock('a1','f1','🔢 הכניסו את הקוד בן 4 הספרות:',"checkAns('a1','f1','2020','קוד 1')")}
+${navBtns()}
+</div>`;
+}
+
+// ════════════════════
+// STATION 2
+// ════════════════════
+const garms=[{n:'עטרת זהב',e:'👑'},{n:'תכלת וחור',e:'🔵'},{n:'ארגמן',e:'🟣'},{n:'תכריך בוץ',e:'🧵'}];
+function s2(){
+  garmOrder=[];
+  $('st-area').innerHTML=`<div class="s-card">
+<h2 class="s-title">👘 תחנה 2: בגדי המלכות ${solved[1]?'<span class="solved-badge">✓ נפתרה</span>':''}</h2>
+<div class="s-body">
+  <p>מרדכי עומד לצאת לרחוב! <strong>לבישו אותו</strong> לפי סדר הופעת הפריטים בפסוק (לחצו 1→2→3→4):</p>
+  <div class="verse-box">"וּמָרְדֳּכַי יָצָא מִלִּפְנֵי הַמֶּלֶךְ בִּלְבוּשׁ מַלְכוּת..."&nbsp;&nbsp;(אסתר ח:טו)</div>
+  <p>לחצו על הפריטים לפי סדרם בפסוק – ראשון לאחרון:</p>
+  <div id="gl" style="margin:.9rem 0">
+    ${garms.map((g,i)=>`<div class="garm-item" id="gi${i}" onclick="clickGarm(${i})">
+      <span>${g.e} ${g.n}</span><div class="gnum" id="gn${i}"></div></div>`).join('')}
+  </div>
+  <button class="btn btn-purple btn-sm" onclick="resetGarms()">🔄 אפס</button>
+  <div class="feedback" id="gf"></div>
+  <div class="links-area" style="margin-top:.9rem">
+    ${extLinks([
+      {t:'📖 אסתר ח:טו (ויקיטקסט)',u:'https://he.wikisource.org/wiki/%D7%90%D7%A1%D7%AA%D7%A8_%D7%97'}
+    ])}
+  </div>
+  ${fbHTML('fb2',
+    'פתחו את הפסוק אסתר ח:טו בויקיטקסט וקראו אותו בעיון – הסדר בפסוק הוא הסדר שתבחרו.',
+    'שימו לב: אחד הפריטים הוא חומר גלם (בד), לא צבע. הפריטים הצבעוניים מגיעים לפני ואחריו בסדר מסוים.',
+    'אסתר ח טו פסוק, בגדי מרדכי סדר, לבוש מלכות פרס'
+  )}
+</div>
+${navBtns()}
+</div>`;
+}
+function clickGarm(i){
+  if(garmOrder.includes(i))return;
+  garmOrder.push(i);
+  const n=$(`gn${i}`);n.textContent=garmOrder.length;n.style.display='flex';
+  $(`gi${i}`).classList.add('sel');
+  if(garmOrder.length===4)checkGarms();
+}
+function resetGarms(){
+  garmOrder=[];
+  for(let i=0;i<4;i++){$(`gi${i}`).classList.remove('sel');const n=$(`gn${i}`);n.style.display='none';n.textContent=''}
+  $('gf').textContent='';
+}
+function checkGarms(){
+  const stIdx=curSt;
+  const ok=correctGarm.every((v,i)=>garmOrder[i]===v);
+  const fb=$('gf');
+  if(ok){
+    const code=garms[correctGarm[0]].n.split(' ')[0];
+    fb.textContent='✅ מצוין! הסדר נכון!';fb.className='feedback ok';
+    solved[stIdx]=true;addCode('קוד 2',code);renderJournal();updateProg();
+    setTimeout(()=>{if(curSt===stIdx){curSt=stIdx+1;updateProg();renderSt()}},1800);
+  }else{
+    fb.textContent='❌ לא נכון – נסו שוב!';fb.className='feedback bad';
+    setTimeout(resetGarms,900);
+  }
+}
+
+// ════════════════════
+// STATION 3
+// ════════════════════
+function s3(){
+  $('st-area').innerHTML=`<div class="s-card">
+<h2 class="s-title">🔐 תחנה 3: צופן בגתן ותרש ${solved[2]?'<span class="solved-badge">✓ נפתרה</span>':''}</h2>
+<div class="s-body">
+  <p>בגתן ותרש, שומרי הסף, שלחו מסר סודי. הצופן שלהם: <strong>אתב"ש</strong>.</p>
+  <div class="hint-box" style="font-size:.92rem">
+    <p><strong>🔐 מפתח אתב"ש:</strong> האות הראשונה של האלפבית מתחלפת עם האחרונה, השנייה עם לפני-האחרונה, וכן הלאה.</p>
+    <p style="margin-top:.4rem;letter-spacing:2px">א↔ת &nbsp; ב↔ש &nbsp; ג↔ר &nbsp; ד↔ק &nbsp; ה↔צ &nbsp; ו↔פ</p>
+    <p style="letter-spacing:2px">ז↔ע &nbsp; ח↔ס &nbsp; ט↔נ &nbsp; י↔מ &nbsp; כ↔ל</p>
+  </div>
+  <p>📜 <strong>המסר המוצפן:</strong></p>
+  <p style="font-size:1.6rem;letter-spacing:6px;color:var(--gold);font-weight:bold;margin:.5rem 0">י&nbsp;ג&nbsp;ק&nbsp;ל&nbsp;מ</p>
+  <p>פיצחו את הצופן וגלו את השם החבוי! ✨</p>
+  <hr style="border-color:#444;margin:.9rem 0">
+  <p><strong>🧩 זהו את הדמות לפי התיאור:</strong></p>
+  <div class="desc-box">
+    דמות גברית יהודית מרכזית בסיפור. אינו כהן ואינו נביא, אך ממלא תפקיד מנהיגותי מכריע. עומד בשער הארמון, מסרב להשתחוות, ודואג לטובת עמו מאחורי הקלעים. שמו זהה לשם שפיצחתם.
+  </div>
+  <p style="color:#aaa;font-size:.88rem">כתבו רק את <strong>האות הראשונה</strong> של שמו.</p>
+  <div class="links-area">
+    ${extLinks([
+      {t:'📖 צופן אתב"ש – ויקיפדיה',u:'https://he.wikipedia.org/wiki/%D7%90%D7%AA%D7%91%22%D7%A9'},
+      {t:'📖 דמויות מגילת אסתר',u:'https://he.wikipedia.org/wiki/%D7%9E%D7%92%D7%99%D7%9C%D7%AA_%D7%90%D7%A1%D7%AA%D7%A8'}
+    ])}
+  </div>
+  ${fbHTML('fb3',
+    'תרגמו כל אות במסר המוצפן לפי טבלת האתב"ש – קבלו שם של אדם. שמו תואם את התיאור לעיל.',
+    'הדמות בתיאור היא אחד משני הגיבורים הראשיים של המגילה – לא המלכה. היא זו שגילתה את קשר הרצח.',
+    'אתבש פיצוח, דמויות מגילת אסתר, גיבורי פורים'
+  )}
+</div>
+${ansBlock('a3','f3','🔤 כתבו את האות הראשונה של שם הדמות:',"checkAns('a3','f3','מ','קוד 3')")}
+${navBtns()}
+</div>`;
+}
+
+// ════════════════════
+// STATION 4
+// ════════════════════
+function s4(){
+  $('st-area').innerHTML=`<div class="s-card">
+<h2 class="s-title">🏛️ תחנה 4: האולם המלכותי ${solved[3]?'<span class="solved-badge">✓ נפתרה</span>':''}</h2>
+<div class="s-body">
+  <p>ניצבתם מול שערי אולם מלכותי עצום בשושן – שטחו כ-10 דונם! כאן ישב אחשורוש על כסאו הזהוב.</p>
+  <div class="verse-box">
+    <p><strong>מגילת אסתר א:ו</strong></p>
+    <p>"חוּר כַּרְפַּס וּתְכֵלֶת אָחוּז בְּחַבְלֵי בוּץ וְאַרְגָּמָן עַל גְּלִילֵי כֶסֶף וְעַמּוּדֵי שֵׁשׁ מִטּוֹת זָהָב וָכֶסֶף עַל רִצְפַת בַּהַט וָשֵׁשׁ וְדַר וְסֹחָרֶת."</p>
+  </div>
+  <p>🔍 <strong>משימה:</strong> מצאו בפסוק שלוש מילים רצופות שכולן תיאורי בד/צבע – זו הסיסמה לפתיחת השער!</p>
+  <hr style="border-color:#444;margin:.9rem 0">
+  <p><strong>🧩 זהו את האולם לפי התיאור:</strong></p>
+  <div class="desc-box">
+    אולם טקסים מלכותי ענק בארמון שושן, ששימש למפגשים רשמיים עם המלך. שרידיו התגלו בחפירות ארכיאולוגיות בפרס (אירן של ימינו). שמו בן 4–5 אותיות ומקורו בפרסית עתיקה.
+  </div>
+  <p style="color:#aaa;font-size:.88rem">כתבו רק את <strong>האות הראשונה</strong> של שם האולם.</p>
+  <div class="links-area">
+    ${extLinks([
+      {t:'📖 ארמון שושן – ויקיפדיה',u:'https://he.wikipedia.org/wiki/%D7%A9%D7%95%D7%A9%D7%9F_%D7%94%D7%91%D7%99%D7%A8%D7%94'},
+      {t:'📖 ארכיאולוגיה של פרס',u:'https://he.wikipedia.org/wiki/%D7%A4%D7%A8%D7%A1%D7%A4%D7%95%D7%9C%D7%99%D7%A1'}
+    ])}
+  </div>
+  ${fbHTML('fb4',
+    'חפשו בויקיפדיה את "ארמון שושן" ובפרט את האולם הגדול המרכזי שבו. שמו הפרסי הוא שם האולם.',
+    'השם מופיע גם כיום כמונח אקדמי לתיאור סוג מסוים של אולם ייצוגי בארכיטקטורה פרסית עתיקה.',
+    'אפדאנה שושן ויקיפדיה, ארמון אחשורוש חפירות, חור כרפס ותכלת'
+  )}
+</div>
+${ansBlock('a4','f4','🔤 כתבו את האות הראשונה של שם האולם:',"checkAns('a4','f4','א','קוד 4')")}
+${navBtns()}
+</div>`;
+}
+
+// ════════════════════
+// STATION 5
+// ════════════════════
+function s5(){
+  $('st-area').innerHTML=`<div class="s-card">
+<h2 class="s-title">🥐 תחנה 5: אוזן המן – הנס החבוי ${solved[4]?'<span class="solved-badge">✓ נפתרה</span>':''}</h2>
+<div class="s-body">
+  <p>🥐 <strong>אוזן המן</strong> – הממתק הסמלי של פורים! נקרא ביידיש <em>מאן-טאשן</em> = "כיסוני מאן".</p>
+  <p>בפורים מדברים על סוג מיוחד של נס – הגלגלים הסתובבו בצורה שנראתה לחלוטין טבעית.</p>
+  <div class="hint-box">
+    <p>💭 <strong>שאלת חשיבה:</strong> למה שמים את המילוי <em>בתוך</em> הבצק ולא <em>מעליו</em>? מה הדבר הזה מסמל לגבי אופי הנס בפורים?</p>
+    <p style="color:#bbb;font-size:.9rem;margin-top:.4rem">השוו: בחנוכה היה נס גלוי לעין כל. בפורים – האם ניתן היה לזהות את יד ה׳ בגלוי?</p>
+  </div>
+  <p>מצאו מילה אחת שמתארת את <strong>אופי הנס</strong> בפורים.</p>
+  <hr style="border-color:#444;margin:.9rem 0">
+  <p><strong>🧩 זהו את החפץ לפי התיאור:</strong></p>
+  <div class="desc-box">
+    כלי קטן שמחזיקים ביד, עשוי לרוב מפלסטיק או עץ. משמש ליצירת רעש חזק ורב. מסתובבים בו במהירות. מנהג מקובל להשתמש בו בקריאת המגילה בכל פעם שנשמע שמו של הרשע.
+  </div>
+  <p style="color:#aaa;font-size:.88rem">מה שם החפץ? כתבו רק <strong>האות הראשונה</strong> שלו.</p>
+  <div class="links-area">
+    ${extLinks([
+      {t:'📖 אוזני המן – ויקיפדיה',u:'https://he.wikipedia.org/wiki/%D7%90%D7%95%D7%96%D7%A0%D7%99_%D7%94%D7%9E%D7%9F'},
+      {t:'📖 מנהגי פורים – ויקיפדיה',u:'https://he.wikipedia.org/wiki/%D7%A4%D7%95%D7%A8%D7%99%D7%9D#%D7%9E%D7%A0%D7%94%D7%92%D7%99_%D7%A4%D7%95%D7%A8%D7%99%D7%9D'}
+    ])}
+  </div>
+  ${fbHTML('fb5',
+    'לשאלת הנס: השוו בין ספר אסתר לספרים אחרים בתנ"ך – האם שם ה׳ מוזכר בספר אסתר? מה זה מרמז?',
+    'לשאלת החפץ: חפשו "מנהגי פורים ויקיפדיה" וחפשו את הכלי המשמש ליצירת רעש בבית הכנסת.',
+    'נס פורים גלוי נסתר, ספר אסתר מיוחד, רעשן פורים כלי'
+  )}
+</div>
+${ansBlock('a5','f5','🔤 מילת המפתח לאופי הנס (מילה אחת):',"checkAns('a5','f5','נסתר','קוד 5')")}
+${navBtns()}
+</div>`;
+}
+
+// ════════════════════
+// STATION 6
+// ════════════════════
+const cities6=['ירושלים','תל אביב','שושן','חיפה','עכו','באר שבע'];
+function s6(){
+  selCities=new Set();
+  $('st-area').innerHTML=`<div class="s-card">
+<h2 class="s-title">🏙️ תחנה 6: ערים מוקפות ${solved[5]?'<span class="solved-badge">✓ נפתרה</span>':''}</h2>
+<div class="s-body">
+  <p>הדלת האחרונה! נעולה בחידת <strong>ערים מוקפות חומה</strong>.</p>
+  <p>ערים שהיו מוקפות חומה מימי יהושע בן נון חוגגות בט"ו באדר <strong>(שושן פורים)</strong>. שאר הערים – בי"ד באדר.</p>
+  <div class="hint-box">
+    <p><strong>📋 בחרו בדיוק 2 ערים שחוגגות שושן פורים:</strong></p>
+    <div style="margin:.7rem 0;display:flex;flex-wrap:wrap">
+      ${cities6.map(c=>`<button class="city-btn" id="c-${c}" onclick="togCity('${c}')">${c}</button>`).join('')}
+    </div>
+  </div>
+  <div class="feedback" id="cf"></div>
+  <button class="btn btn-gold" style="margin-top:.9rem" onclick="checkCities()">🏙️ בדוק בחירה</button>
+  <div class="links-area" style="margin-top:.9rem">
+    ${extLinks([
+      {t:'📖 עיר מוקפת חומה – ויקיפדיה',u:'https://he.wikipedia.org/wiki/%D7%A2%D7%99%D7%A8_%D7%9E%D7%95%D7%A7%D7%A4%D7%AA_%D7%97%D7%95%D7%9E%D7%94'},
+      {t:'📖 שושן פורים – ויקיפדיה',u:'https://he.wikipedia.org/wiki/%D7%A4%D7%95%D7%A8%D7%99%D7%9D#%D7%96%D7%9E%D7%9F_%D7%A7%D7%A8%D7%99%D7%90%D7%AA_%D7%94%D7%9E%D7%92%D7%99%D7%9C%D7%94'}
+    ])}
+  </div>
+  ${fbHTML('fb6',
+    'קראו בויקיפדיה על "עיר מוקפת חומה" – יש שם רשימה של ערים. חפשו ברשימה שלנו מי מהן מוכרות כמוקפות חומה.',
+    'חשבו: אחת מהערים קשורה ישירות לשם "שושן פורים". עיר אחרת נחשבת לבירה הנצחית של עם ישראל.',
+    'ערים מוקפות חומה רשימה, פורים ט"ו אדר, שושן פורים ערים'
+  )}
+</div>
+${navBtns()}
+</div>`;
+}
+function togCity(c){const btn=$(`c-${c}`);selCities.has(c)?(selCities.delete(c),btn.classList.remove('sel')):(selCities.add(c),btn.classList.add('sel'))}
+function checkCities(){
+  const fb=$('cf');
+  if(selCities.size!==2){fb.textContent='⚠️ בחרו בדיוק 2 ערים!';fb.className='feedback bad';return}
+  if(selCities.has('ירושלים')&&selCities.has('שושן')){
+    solved[5]=true;addCode('קוד 6','2 ערים מוקפות');renderJournal();updateProg();
+    const unsolved=solved.map((v,i)=>v?null:i+1).filter(v=>v!==null);
+    if(unsolved.length===0){
+      fb.textContent='✅ מושלם! הדלת נפתחת...';fb.className='feedback ok';
+      setTimeout(gameWin,2000);
+    }else{
+      fb.innerHTML=`<span style="color:var(--green)">✅ תחנה 6 נפתרה!</span> אך הדלת הסופית נעולה.<br>חסרות תחנות: ${unsolved.map(n=>`<strong style="color:var(--gold)">${n}</strong>`).join(', ')} – חזרו להשלים!`;
+      fb.className='feedback';
+    }
+  }else{
+    fb.textContent='❌ לא נכון. חזרו לחשוב על הקשר של כל עיר לפורים ולהיסטוריה היהודית.';fb.className='feedback bad';
+  }
+}
+</script>
+</body>
+</html>
